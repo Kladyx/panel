@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KLADYXLAND — Prolog v1.8Kl</title>
+  <title>KLADYXLAND — Prolog v1.9Kl</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -325,6 +325,10 @@
       background: rgba(0,0,0,.3); border: 1px solid rgba(6,182,212,.3);
       border-radius: 8px; color: var(--ink); font-size: 15px; outline: none; box-sizing: border-box;
     }
+    .auth-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .auth-status { font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); word-break: break-all; }
+    .auth-status.ok { color: var(--green); }
+    .auth-status.bad { color: var(--red); }
     .no-dodatky { color: var(--muted); font-style: italic; font-size: 17px; text-align: center; padding: 24px 0; }
 
     /* ── Admin ── */
@@ -694,6 +698,10 @@
 
     <div class="admin-panel" id="admin-panel">
       <div class="admin-label">✏️ Přidat dodatek</div>
+      <div class="auth-row">
+        <span class="auth-status" id="auth-status">Ověřuji přihlášení…</span>
+        <button class="btn-action btn-edit-doc" id="btn-google" onclick="googleLogin()" style="display:none">Přihlásit přes Google</button>
+      </div>
       <textarea id="dodatek-input" placeholder="Napiš dodatek…" maxlength="2000"></textarea>
       <input type="url" class="foto-input-main" id="foto-input"
         placeholder="URL fotky (volitelné) — https://kladyx.github.io/kladyxland/foto/…">
@@ -705,12 +713,12 @@
 
 </div>
 
-<div class="version-tag">v1.8Kl</div>
+<div class="version-tag">v1.9Kl</div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
   import { getDatabase, ref, onValue, push, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
-  import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
   const app = initializeApp({
     apiKey: "AIzaSyDmAf2CZILbYKR72XYd3iCj3pQgnqFYTp8",
@@ -723,9 +731,37 @@
   const auth = getAuth(app);
 
   const isOwner = !!localStorage.getItem('kladyx_rp');
+  let isGoogle = false;
   if (isOwner) {
     document.getElementById('admin-panel').style.display = 'block';
-    signInAnonymously(auth).catch(() => {});
+    onAuthStateChanged(auth, user => {
+      isGoogle = !!user && user.providerData.some(p => p.providerId === 'google.com');
+      const st = document.getElementById('auth-status');
+      const gb = document.getElementById('btn-google');
+      if (isGoogle) {
+        st.className = 'auth-status ok';
+        st.textContent = 'Přihlášen: ' + (user.email || 'Google');
+        gb.style.display = 'none';
+      } else {
+        st.className = 'auth-status bad';
+        st.textContent = 'Nepřihlášen přes Google — zápis není povolen';
+        gb.style.display = '';
+      }
+    });
+  }
+
+  window.googleLogin = function() {
+    const st = document.getElementById('auth-status');
+    signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+      st.className = 'auth-status bad';
+      st.textContent = 'Přihlášení selhalo: ' + (err.code || err.message);
+    });
+  };
+
+  function needLogin() {
+    if (isGoogle) return false;
+    alert('Nejdřív se přihlas přes Google.');
+    return true;
   }
 
   // ── Sync status (Firebase connection) ──
@@ -835,6 +871,7 @@
     const status = document.getElementById('add-status');
     const text   = input.value.trim();
     const foto   = document.getElementById('foto-input').value.trim();
+    if (needLogin()) return;
     if (!text) { status.style.color = '#ef4444'; status.textContent = 'Text nesmí být prázdný.'; return; }
     btn.disabled = true;
     status.style.color = '#c4b5fd';
@@ -886,6 +923,7 @@
     saveBtn.onclick = () => {
       const newText = ta.value.trim();
       if (!newText) return;
+      if (needLogin()) return;
       const newFoto = taFoto.value.trim();
       set(ref(db, 'prolog/dodatky/' + key + '/text'), newText).catch(err => alert('Chyba: ' + err.message));
       if (newFoto) {
@@ -922,6 +960,7 @@
       setTimeout(reset, 6000);
       return;
     }
+    if (needLogin()) return;
     const foto = btn.dataset.foto || '';
     btn.textContent = '⏳';
     btn.disabled = true;
