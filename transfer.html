@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KladyxTransfer v6.3.8Kl</title>
+<title>KladyxTransfer v6.3.9Kl</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
@@ -224,7 +224,7 @@
 <body>
 <div class="wrap">
   <div class="title">KladyxTransfer</div>
-  <div class="version">v6.3.8Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
+  <div class="version">v6.3.9Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
 
   <a class="pickbtn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.mixcloud.com%2Flive%2Fkladyx%2F" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:20px;background:linear-gradient(135deg,#1877f2,#00c6ff);box-shadow:0 4px 12px rgba(24,119,242,.35);">📘 Sdílet Mixcloud na FB</a>
 
@@ -365,6 +365,9 @@
       <option value="kazeta">panel - kazeta.html</option>
       <option value="tapeplayer">panel - tapeplayer.html</option>
       <option value="food">food - index.html</option>
+      <option value="food_manifest">food - manifest.webmanifest</option>
+      <option value="food_icon192">food - icon-192.png</option>
+      <option value="food_icon512">food - icon-512.png</option>
     </select>
 
     <label class="pickbtn" for="fileInputGh">📁 Vybrat soubor</label>
@@ -1221,7 +1224,10 @@ var GH_TARGETS = {
   manifest: { repo: 'panel', path: 'manifest.json', msg: 'Update panel' },
   kazeta: { repo: 'panel', path: 'kazeta.html', msg: 'Update panel' },
   tapeplayer: { repo: 'panel', path: 'tapeplayer.html', msg: 'Update panel' },
-  food: { repo: 'food', path: 'index.html', msg: 'Update food', create: true }
+  food: { repo: 'food', path: 'index.html', msg: 'Update food', create: true },
+  food_manifest: { repo: 'food', path: 'manifest.webmanifest', msg: 'Update food', create: true },
+  food_icon192: { repo: 'food', path: 'icon-192.png', msg: 'Update food', create: true },
+  food_icon512: { repo: 'food', path: 'icon-512.png', msg: 'Update food', create: true }
 };
 
 function getStorage() {
