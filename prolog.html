@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KLADYXLAND — Prolog v1.9Kl</title>
+  <title>KLADYXLAND — Prolog v2.0Kl</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -701,6 +701,7 @@
       <div class="auth-row">
         <span class="auth-status" id="auth-status">Ověřuji přihlášení…</span>
         <button class="btn-action btn-edit-doc" id="btn-google" onclick="googleLogin()" style="display:none">Přihlásit přes Google</button>
+        <a class="btn-action btn-edit-doc" id="btn-standalone" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none">↗ Otevřít samostatně</a>
       </div>
       <textarea id="dodatek-input" placeholder="Napiš dodatek…" maxlength="2000"></textarea>
       <input type="url" class="foto-input-main" id="foto-input"
@@ -713,7 +714,7 @@
 
 </div>
 
-<div class="version-tag">v1.9Kl</div>
+<div class="version-tag">v2.0Kl</div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -750,11 +751,21 @@
     });
   }
 
+  let inFrame = false;
+  try { inFrame = window.top !== window.self; } catch (e) { inFrame = true; }
+  if (isOwner && inFrame) {
+    const sa = document.getElementById('btn-standalone');
+    sa.href = location.href;
+    sa.style.display = '';
+  }
+
   window.googleLogin = function() {
     const st = document.getElementById('auth-status');
     signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
       st.className = 'auth-status bad';
-      st.textContent = 'Přihlášení selhalo: ' + (err.code || err.message);
+      st.textContent = (err.code === 'auth/popup-blocked')
+        ? 'Okno přihlášení je zablokované — otevři Prolog samostatně a přihlas se tam'
+        : 'Přihlášení selhalo: ' + (err.code || err.message);
     });
   };
 
