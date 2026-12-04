@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KladyxTransfer v6.3.9Kl</title>
+<title>KladyxTransfer v6.4.0Kl</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
@@ -218,13 +218,22 @@
     font-size:.8rem; font-weight:700; cursor:pointer;
     white-space:nowrap;
   }
+  .food-last { margin:-10px 0 18px; font-size:.9rem; color:rgba(255,255,255,.75); }
+  .food-last b { color:#00ffff; font-weight:700; }
+  .food-last-btn {
+    margin-left:8px; padding:2px 10px; border-radius:6px; border:1px solid #00ffff;
+    background:rgba(0,255,255,.12); color:#00ffff; font-size:.9rem; cursor:pointer;
+  }
+  .food-last-btn:disabled { opacity:.4; cursor:not-allowed; }
   .footer { color:rgba(255,255,255,.35); font-size:.8rem; margin-top:22px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="title">KladyxTransfer</div>
-  <div class="version">v6.3.9Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
+  <div class="version">v6.4.0Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
+
+  <div class="food-last">🍽️ FOOD – poslední použití: <b id="foodLastVal">…</b><button class="food-last-btn" id="foodLastBtn" onclick="loadFoodLast()" title="Obnovit">↻</button></div>
 
   <a class="pickbtn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.mixcloud.com%2Flive%2Fkladyx%2F" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:20px;background:linear-gradient(135deg,#1877f2,#00c6ff);box-shadow:0 4px 12px rgba(24,119,242,.35);">📘 Sdílet Mixcloud na FB</a>
 
@@ -571,6 +580,31 @@ var selectedFile = null;
 var selectedFileToMobile = null;
 var selectedFilePi = null;
 var audioCtx = null;
+
+// ─── FOOD – poslední použití (jednorázové čtení, bez pollingu) ───
+var DB_FOOD_LAST = 'https://kladyxland-default-rtdb.europe-west1.firebasedatabase.app/foodPosledniPouziti.json';
+function loadFoodLast() {
+  var val = document.getElementById('foodLastVal');
+  var btn = document.getElementById('foodLastBtn');
+  if (!val || !btn) return;
+  btn.disabled = true;
+  val.textContent = '…';
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', DB_FOOD_LAST, true);
+  xhr.timeout = 10000;
+  xhr.onload = function() {
+    btn.disabled = false;
+    if (xhr.status !== 200) { val.textContent = 'nedostupné (' + xhr.status + ')'; return; }
+    try {
+      var v = JSON.parse(xhr.responseText);
+      val.textContent = (typeof v === 'string' && v) ? v : 'zatím nezapsáno';
+    } catch (e) { val.textContent = 'nedostupné'; }
+  };
+  xhr.onerror = function() { btn.disabled = false; val.textContent = 'chyba sítě'; };
+  xhr.ontimeout = function() { btn.disabled = false; val.textContent = 'timeout'; };
+  xhr.send();
+}
+loadFoodLast();
 
 // ─── Pi4 Upload ──────────────────────────────────────
 function onFileSelectedPi() {
