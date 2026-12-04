@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KladyxTransfer v6.3.6Kl</title>
+<title>KladyxTransfer v6.3.8Kl</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
@@ -224,7 +224,7 @@
 <body>
 <div class="wrap">
   <div class="title">KladyxTransfer</div>
-  <div class="version">v6.3.6Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
+  <div class="version">v6.3.8Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
 
   <a class="pickbtn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.mixcloud.com%2Flive%2Fkladyx%2F" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:20px;background:linear-gradient(135deg,#1877f2,#00c6ff);box-shadow:0 4px 12px rgba(24,119,242,.35);">📘 Sdílet Mixcloud na FB</a>
 
@@ -364,6 +364,7 @@
       <option value="manifest">panel - manifest.json</option>
       <option value="kazeta">panel - kazeta.html</option>
       <option value="tapeplayer">panel - tapeplayer.html</option>
+      <option value="food">food - index.html</option>
     </select>
 
     <label class="pickbtn" for="fileInputGh">📁 Vybrat soubor</label>
@@ -1219,7 +1220,8 @@ var GH_TARGETS = {
   wordmaster: { repo: 'panel', path: 'wordmaster.html', msg: 'Update panel' },
   manifest: { repo: 'panel', path: 'manifest.json', msg: 'Update panel' },
   kazeta: { repo: 'panel', path: 'kazeta.html', msg: 'Update panel' },
-  tapeplayer: { repo: 'panel', path: 'tapeplayer.html', msg: 'Update panel' }
+  tapeplayer: { repo: 'panel', path: 'tapeplayer.html', msg: 'Update panel' },
+  food: { repo: 'food', path: 'index.html', msg: 'Update food', create: true }
 };
 
 function getStorage() {
@@ -1315,6 +1317,41 @@ function onGhFileSelected() {
   }
 }
 
+// v6.3.8Kl: vytvoří repozitář, pokud neexistuje (jen cíle s create:true)
+function ensureRepo(repo, token, status, pWrap, btn, next) {
+  function fail(msg) {
+    pWrap.style.display = 'none';
+    status.textContent = msg;
+    status.className = 'status';
+    btn.disabled = false;
+  }
+  status.textContent = '🔍 Kontroluji repozitář ' + repo + '...';
+  var xhrRepo = new XMLHttpRequest();
+  xhrRepo.open('GET', 'https://api.github.com/repos/' + GH_OWNER + '/' + repo);
+  xhrRepo.setRequestHeader('Authorization', 'token ' + token);
+  xhrRepo.setRequestHeader('Accept', 'application/vnd.github.v3+json');
+  xhrRepo.onload = function() {
+    if (xhrRepo.status === 200) { next(); return; }
+    if (xhrRepo.status !== 404) { fail('❌ Kontrola repozitáře selhala (' + xhrRepo.status + ')'); return; }
+    status.textContent = '🆕 Vytvářím repozitář ' + repo + '...';
+    var xhrNew = new XMLHttpRequest();
+    xhrNew.open('POST', 'https://api.github.com/user/repos');
+    xhrNew.setRequestHeader('Authorization', 'token ' + token);
+    xhrNew.setRequestHeader('Content-Type', 'application/json');
+    xhrNew.setRequestHeader('Accept', 'application/vnd.github.v3+json');
+    xhrNew.onload = function() {
+      if (xhrNew.status === 201) { setTimeout(next, 2000); return; }
+      var errMsg = '';
+      try { errMsg = JSON.parse(xhrNew.responseText).message || ''; } catch(ex) {}
+      fail('❌ Repozitář se nepodařilo vytvořit (' + xhrNew.status + '): ' + errMsg);
+    };
+    xhrNew.onerror = function() { fail('❌ Chyba sítě při vytváření repozitáře'); };
+    xhrNew.send(JSON.stringify({ name: repo, private: false, auto_init: true }));
+  };
+  xhrRepo.onerror = function() { fail('❌ Chyba sítě při kontrole repozitáře'); };
+  xhrRepo.send();
+}
+
 function sendToGithub() {
   if (!selectedGhFile) return;
   var token = getGhToken();
@@ -1356,6 +1393,7 @@ function sendToGithub() {
     status.textContent = '🔍 Kontroluji existující soubor...';
 
     // Step 1: check if file exists (get SHA)
+    function startStep1() {
     var apiUrl = 'https://api.github.com/repos/' + GH_OWNER + '/' + repo + '/contents/' + path;
     var xhrGet = new XMLHttpRequest();
     xhrGet.open('GET', apiUrl);
@@ -1421,6 +1459,8 @@ function sendToGithub() {
       btn.disabled = false;
     };
     xhrGet.send();
+    }
+    if (target.create) { ensureRepo(repo, token, status, pWrap, btn, startStep1); } else { startStep1(); }
   };
   reader.onerror = function() {
     pWrap.style.display = 'none';
