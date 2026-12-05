@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KLADYXLAND — Prolog v2.1Kl</title>
+  <title>KLADYXLAND — Prolog v2.2Kl</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -714,22 +714,46 @@
 
 </div>
 
-<div class="version-tag">v2.1Kl</div>
+<div class="version-tag">v2.2Kl</div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-  import { getDatabase, ref, onValue, push, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
-  import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { getDatabase, ref as mRef, onValue as mOnValue, push as mPush, set as mSet, remove as mRemove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+  import { getAuth, onAuthStateChanged as mOnAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
-  const app = initializeApp({
+  // v2.2Kl: uvnitř panelu převezme přihlášení (Google) i databázi z panelu (parent._gateAuth, app 'gate-app'),
+  // stejně jako Platby. Samostatně otevřený Prolog funguje jako dřív (vlastní přihlášení Googlem).
+  let PARENT = null;
+  let _inF = false;
+  try { _inF = window.top !== window.self; } catch (e) { _inF = true; }
+  if (_inF) {
+    for (let i = 0; i < 9 && !PARENT; i++) {
+      try {
+        if (parent && parent !== self && parent._gateAuth && parent.firebase) {
+          PARENT = { auth: parent._gateAuth, db: parent.firebase.app('gate-app').database() };
+        }
+      } catch (e) {}
+      if (!PARENT && i < 8) await new Promise(r => setTimeout(r, 250));
+    }
+  }
+
+  const app  = PARENT ? null : initializeApp({
     apiKey: "AIzaSyDmAf2CZILbYKR72XYd3iCj3pQgnqFYTp8",
     authDomain: "kladyxland.firebaseapp.com",
     databaseURL: "https://kladyxland-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "kladyxland"
   });
 
-  const db   = getDatabase(app);
-  const auth = getAuth(app);
+  const db   = PARENT ? null : getDatabase(app);
+  const auth = PARENT ? null : getAuth(app);
+
+  // Jednotné rozhraní: v panelu přes DB a přihlášení panelu, samostatně přes vlastní Firebase
+  const ref = PARENT ? (d, path) => path : mRef;
+  const onValue = PARENT ? (r, cb) => PARENT.db.ref(r).on('value', cb) : mOnValue;
+  const set = PARENT ? (r, v) => PARENT.db.ref(r).set(v) : mSet;
+  const push = PARENT ? (r, v) => PARENT.db.ref(r).push(v) : mPush;
+  const remove = PARENT ? (r) => PARENT.db.ref(r).remove() : mRemove;
+  const onAuthStateChanged = PARENT ? (a, cb) => PARENT.auth.onAuthStateChanged(cb) : mOnAuth;
 
   const isOwner = !!localStorage.getItem('kladyx_rp');
   let isGoogle = false;
@@ -761,6 +785,13 @@
 
   window.googleLogin = function() {
     const st = document.getElementById('auth-status');
+    if (PARENT) {
+      // Uvnitř panelu se přihlašuje v hlavním okně panelu (popup mimo rámeček)
+      try { if (typeof parent.googleSignIn === 'function') { parent.googleSignIn(); return; } } catch (e) {}
+      st.className = 'auth-status bad';
+      st.textContent = 'Přihlášení proveď v hlavním panelu (odhlásit a znovu přihlásit).';
+      return;
+    }
     signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
       st.className = 'auth-status bad';
       st.textContent = (err.code === 'auth/popup-blocked')
