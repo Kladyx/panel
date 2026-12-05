@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KladyxTransfer v6.4.0Kl</title>
+<title>KladyxTransfer v6.4.1Kl</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
@@ -231,9 +231,9 @@
 <body>
 <div class="wrap">
   <div class="title">KladyxTransfer</div>
-  <div class="version">v6.4.0Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
+  <div class="version">v6.4.1Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
 
-  <div class="food-last">🍽️ FOOD – poslední použití: <b id="foodLastVal">…</b><button class="food-last-btn" id="foodLastBtn" onclick="loadFoodLast()" title="Obnovit">↻</button></div>
+  <div class="food-last">🍽️ FOOD – sestra: <b id="foodLastSestra">…</b><br>🍽️ FOOD – já: <b id="foodLastJa">…</b><button class="food-last-btn" id="foodLastBtn" onclick="loadFoodLast()" title="Obnovit">↻</button></div>
 
   <a class="pickbtn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.mixcloud.com%2Flive%2Fkladyx%2F" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:20px;background:linear-gradient(135deg,#1877f2,#00c6ff);box-shadow:0 4px 12px rgba(24,119,242,.35);">📘 Sdílet Mixcloud na FB</a>
 
@@ -581,28 +581,34 @@ var selectedFileToMobile = null;
 var selectedFilePi = null;
 var audioCtx = null;
 
-// ─── FOOD – poslední použití (jednorázové čtení, bez pollingu) ───
-var DB_FOOD_LAST = 'https://kladyxland-default-rtdb.europe-west1.firebasedatabase.app/foodPosledniPouziti.json';
+// ─── FOOD – poslední použití: sestra / já (jednorázové čtení, bez pollingu) ───
+var DB_FOOD_BASE = 'https://kladyxland-default-rtdb.europe-west1.firebasedatabase.app/';
 function loadFoodLast() {
-  var val = document.getElementById('foodLastVal');
   var btn = document.getElementById('foodLastBtn');
-  if (!val || !btn) return;
+  if (!btn) return;
   btn.disabled = true;
-  val.textContent = '…';
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', DB_FOOD_LAST, true);
-  xhr.timeout = 10000;
-  xhr.onload = function() {
-    btn.disabled = false;
-    if (xhr.status !== 200) { val.textContent = 'nedostupné (' + xhr.status + ')'; return; }
-    try {
-      var v = JSON.parse(xhr.responseText);
-      val.textContent = (typeof v === 'string' && v) ? v : 'zatím nezapsáno';
-    } catch (e) { val.textContent = 'nedostupné'; }
-  };
-  xhr.onerror = function() { btn.disabled = false; val.textContent = 'chyba sítě'; };
-  xhr.ontimeout = function() { btn.disabled = false; val.textContent = 'timeout'; };
-  xhr.send();
+  var items = [['foodLastSestra', 'foodPosledniSestra'], ['foodLastJa', 'foodPosledniJa']];
+  var pending = items.length;
+  items.forEach(function(it) {
+    var val = document.getElementById(it[0]);
+    if (!val) { pending--; return; }
+    val.textContent = '…';
+    function done() { pending--; if (pending <= 0) btn.disabled = false; }
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', DB_FOOD_BASE + it[1] + '.json', true);
+    xhr.timeout = 10000;
+    xhr.onload = function() {
+      if (xhr.status !== 200) { val.textContent = 'nedostupné (' + xhr.status + ')'; done(); return; }
+      try {
+        var v = JSON.parse(xhr.responseText);
+        val.textContent = (typeof v === 'string' && v) ? v : 'zatím nezapsáno';
+      } catch (e) { val.textContent = 'nedostupné'; }
+      done();
+    };
+    xhr.onerror = function() { val.textContent = 'chyba sítě'; done(); };
+    xhr.ontimeout = function() { val.textContent = 'timeout'; done(); };
+    xhr.send();
+  });
 }
 loadFoodLast();
 
