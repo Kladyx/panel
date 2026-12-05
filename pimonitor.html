@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="version" content="v8.8Pi">
-<title>Pi Monitor v8.8Pi</title>
+<meta name="version" content="v8.9Pi">
+<title>Pi Monitor v8.9Pi</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -158,7 +158,7 @@ html[data-theme="light"] .shutdown-btn{background:rgba(180,0,0,0.08);}
 <body>
 
 <h1><span class="h1-wrap">🍓 PI MONITOR</span></h1>
-<div class="sub">KLADYXLAND · 192.168.0.50 · <span style="color:#00ff88;font-weight:700">v8.8Pi</span></div>
+<div class="sub">KLADYXLAND · 192.168.0.50 · <span style="color:#00ff88;font-weight:700">v8.9Pi</span></div>
 
 <button class="refresh-btn" id="btn-refresh">⟳ OBNOVIT</button>
 <button class="restart-btn" id="btn-restart">⚡ RESTART PI4</button>
@@ -272,6 +272,8 @@ html[data-theme="light"] .shutdown-btn{background:rgba(180,0,0,0.08);}
   <div class="net-row"><div class="net-lbl">KladyxTransfer</div><div class="net-val" id="cloud-kladyxtransfer"><span class="dot dot-wait"></span> ...</div></div>
   <div class="net-row"><div class="net-lbl">OBS Stream</div><div class="net-val" id="cloud-obs"><span class="dot dot-wait"></span> ...</div></div>
   <div class="net-row"><div class="net-lbl">Mixcloud followers</div><div class="net-val" id="cloud-mixcloud-followers">—</div></div>
+  <div class="net-row"><div class="net-lbl">FOOD – sestra</div><div class="net-val" id="cloud-food-sestra">—</div></div>
+  <div class="net-row"><div class="net-lbl">FOOD – já</div><div class="net-val" id="cloud-food-ja">— <button onclick="loadFoodLast()" style="background:none;border:1px solid rgba(0,229,255,.4);color:var(--cyan);border-radius:6px;font-size:.7rem;cursor:pointer;padding:1px 8px;margin-left:6px;">↻</button></div></div>
   <div style="text-align:right;margin-top:6px;"><button onclick="clearPrijate(event)" style="background:rgba(255,50,50,.15);border:1px solid rgba(255,50,50,.4);color:#ff4444;padding:4px 12px;border-radius:6px;font-size:.7rem;cursor:pointer;">🗑 Smazat přijaté</button></div>
 </div>
 
@@ -1090,6 +1092,28 @@ function checkMixcloudFollowers() {
 }
 checkMixcloudFollowers();
 setInterval(checkMixcloudFollowers, 300000);
+
+function loadFoodLast() {
+  [['foodPosledniSestra','cloud-food-sestra'],['foodPosledniJa','cloud-food-ja']].forEach(function(p) {
+    var el = document.getElementById(p[1]);
+    if (!el) return;
+    var btn = el.querySelector('button');
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', FB + '/' + p[0] + '.json');
+    xhr.timeout = 8000;
+    function show(t) { el.textContent = t + ' '; if (btn) el.appendChild(btn); }
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        try { var v = JSON.parse(xhr.responseText); show(v ? String(v) : 'zatím nikdy'); }
+        catch(e) { show('—'); }
+      } else { show('—'); }
+    };
+    xhr.onerror = function() { show('NEDOSTUPNÉ'); };
+    xhr.ontimeout = function() { show('TIMEOUT'); };
+    xhr.send();
+  });
+}
+loadFoodLast();
 
 function clearPrijate(e) {
   var btn = e ? e.target : event.target;
