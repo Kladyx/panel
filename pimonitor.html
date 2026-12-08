@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="version" content="v8.9Pi">
-<title>Pi Monitor v8.9Pi</title>
+<meta name="version" content="v9.0Pi">
+<title>Pi Monitor v9.0Pi</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -158,7 +158,7 @@ html[data-theme="light"] .shutdown-btn{background:rgba(180,0,0,0.08);}
 <body>
 
 <h1><span class="h1-wrap">🍓 PI MONITOR</span></h1>
-<div class="sub">KLADYXLAND · 192.168.0.50 · <span style="color:#00ff88;font-weight:700">v8.9Pi</span></div>
+<div class="sub">KLADYXLAND · 192.168.0.50 · <span style="color:#00ff88;font-weight:700">v9.0Pi</span></div>
 
 <button class="refresh-btn" id="btn-refresh">⟳ OBNOVIT</button>
 <button class="restart-btn" id="btn-restart">⚡ RESTART PI4</button>
@@ -209,6 +209,7 @@ html[data-theme="light"] .shutdown-btn{background:rgba(180,0,0,0.08);}
   <div class="svc-row"><div class="dot dot-wait" id="d-pitransfer"></div><div class="svc-name">kladyx-pitransfer</div><div class="svc-st" id="s-pitransfer">…</div></div>
   <div class="svc-row"><div class="dot dot-wait" id="d-pimonitor"></div><div class="svc-name">kladyx-pimonitor</div><div class="svc-st" id="s-pimonitor">…</div></div>
   <div class="svc-row"><div class="dot dot-wait" id="d-weareone"></div><div class="svc-name">kladyx-weareone (HouseTime)</div><div class="svc-st" id="s-weareone">…</div></div>
+  <div class="svc-row"><div class="dot dot-wait" id="d-playoutremote"></div><div class="svc-name">kladyx-playoutremote (Playout)</div><div class="svc-st" id="s-playoutremote">…</div></div>
 </div>
 
 <div class="section">
@@ -448,7 +449,7 @@ function setRm4(on){
 var PC_SVC=['transfer','upload','nextsync','obs','eq'];
 var _pcOnline=false;
 var _svcActive={};
-var _tickerNames={'tapopy':'tapo-py','prijate':'prijatelister','pitransfer':'pitransfer','irbridge':'broadlink','pimonitor':'pimonitor','taporestart':'tapo-restart','obs':'obs-bridge','weareone':'weareone'};
+var _tickerNames={'tapopy':'tapo-py','prijate':'prijatelister','playoutremote':'playoutremote','pitransfer':'pitransfer','irbridge':'broadlink','pimonitor':'pimonitor','taporestart':'tapo-restart','obs':'obs-bridge','weareone':'weareone'};
 function updateTicker(){
   var list=Object.keys(_tickerNames).filter(function(k){return !!_svcActive[k];}).map(function(k){return _tickerNames[k];});
   var scrEl=document.getElementById('net-scripts-inner');
@@ -642,7 +643,7 @@ function loadStats(){
       else{el.classList.add('net-active');}
     }
     if(d.services){
-      ['prijate','pitransfer','pimonitor','taporestart'].forEach(function(k){
+      ['prijate','pitransfer','pimonitor','taporestart','playoutremote'].forEach(function(k){
         if(d.services[k]!==undefined)setSvc(k,d.services[k]===true||d.services[k]==='active');
       });
     }
