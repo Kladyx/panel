@@ -168,7 +168,7 @@ iframe{width:100%;height:500px;border:none;display:block}
     <div class="footer-text">Poslouchej hudbu z <span class="hl">KLADYXLAND</span></div>
     <div class="footer-brand">Powered by Mixcloud</div>
     <div class="author"><span class="author-label">Colored design</span><span class="author-name">Michal Kovalčík 2026</span></div>
-    <div class="footer-brand ver">v6.5Mx 11-2026</div>
+    <div class="footer-brand ver">v6.6Mx 12-2026</div>
     <div class="legal">Fender® and PreSonus® are registered trademarks of their respective owners. KLADYXLAND has no commercial affiliation with these brands — their equipment is used for personal broadcasting purposes only.</div>
   </section>
 </main>
@@ -356,7 +356,7 @@ iframe{width:100%;height:500px;border:none;display:block}
     document.body.appendChild(btn);
   });
   </script>
-<!-- LIVE MODE tlačítka (admin-only, localStorage flag: kladyx_admin=1) — v14.9: 2 tlačítka RADIO DJ / VDJ -->
+<!-- LIVE MODE tlačítka (admin-only, localStorage flag: kladyx_admin=1) — v14.9: 2 tlačítka PLAYOUT / VDJ -->
 <style>
   @keyframes liveModePulse {
     0%,100% { box-shadow: 0 0 8px rgba(0,255,136,0.6), 0 0 16px rgba(0,255,136,0.3); transform: scale(1); }
@@ -365,14 +365,14 @@ iframe{width:100%;height:500px;border:none;display:block}
   .mode-btn.is-on { animation: liveModePulse 1.6s ease-in-out infinite; }
 </style>
 <div id="mode-btns" style="display:none;flex-direction:column;gap:6px;position:fixed;top:8px;right:8px;z-index:10000;">
-  <div id="mode-radiodj-btn" class="mode-btn" style="padding:8px 16px;border-radius:8px;background:rgba(255,68,68,0.85);color:#fff;font-family:'Orbitron',monospace;font-size:0.72rem;letter-spacing:0.08em;cursor:pointer;user-select:none;border:2px solid #ff4444;box-shadow:0 2px 8px rgba(0,0,0,0.4);text-align:center;">📻 RADIO DJ</div>
+  <div id="mode-radiodj-btn" class="mode-btn" style="padding:8px 16px;border-radius:8px;background:rgba(255,68,68,0.85);color:#fff;font-family:'Orbitron',monospace;font-size:0.72rem;letter-spacing:0.08em;cursor:pointer;user-select:none;border:2px solid #ff4444;box-shadow:0 2px 8px rgba(0,0,0,0.4);text-align:center;">💿 PLAYOUT</div>
   <div id="mode-vdj-btn" class="mode-btn" style="padding:8px 16px;border-radius:8px;background:rgba(255,68,68,0.85);color:#fff;font-family:'Orbitron',monospace;font-size:0.72rem;letter-spacing:0.08em;cursor:pointer;user-select:none;border:2px solid #ff4444;box-shadow:0 2px 8px rgba(0,0,0,0.4);text-align:center;">🎧 VDJ</div>
 </div>
 
 <script type="module">
   // LIVE MODE — píše režim do radio/liveMode ("off"/"radiodj"/"vdj"), čte ho obs-bridge.js.
   //   off     → OnAirScreen "KLADYXLAND LIVE"
-  //   radiodj → aktuální skladba z RadioDJ
+  //   radiodj → (tlačítko PLAYOUT) aktuální skladba z Playoutu přes OBS text; hodnota ve Firebase zůstává 'radiodj'
   //   vdj     → aktuální track z VirtualDJ (NowPlaying)
   // Tlačítka viditelná jen pro admina (localStorage.kladyx_admin === "1"), aktivace 5× tap na logo.
   import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -444,7 +444,7 @@ iframe{width:100%;height:500px;border:none;display:block}
   }
 
   function _paint() {
-    _paintBtn(_btnR, _mode === 'radiodj', '🟢', '📻', 'RADIO DJ');
+    _paintBtn(_btnR, _mode === 'radiodj', '🟢', '💿', 'PLAYOUT');
     _paintBtn(_btnV, _mode === 'vdj', '🟢', '🎧', 'VDJ');
   }
 
