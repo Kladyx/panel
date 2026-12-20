@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KLADYXLAND — Prolog v2.3Kl</title>
+  <title>KLADYXLAND — Prolog v2.4Kl</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -500,8 +500,8 @@
   <section>
     <div class="sec-label">Jádro systému</div>
     <h2>Srdcem KLADYXLANDU je soubor Panel.html.</h2>
-    <p>V něm funguje přes čtyřicet samostatných aplikací. Nejde o oddělené programy instalované z obchodu, ale o vlastní nástroje vložené do jednoho přehledného panelu. Každá aplikace má konkrétní úkol: zobrazit informace, uložit data, ovládat zařízení, propojit službu nebo zjednodušit opakovanou činnost.</p>
-    <p>Panel obsahuje více než dvacet tisíc řádků kódu. Je napsaný bez frameworku, bez bundleru a bez build systému — pouze v čistém HTML, CSS a vanilla JavaScriptu.</p>
+    <p>V něm funguje přes čtyřicet pět samostatných aplikací. Nejde o oddělené programy instalované z obchodu, ale o vlastní nástroje vložené do jednoho přehledného panelu. Každá aplikace má konkrétní úkol: zobrazit informace, uložit data, ovládat zařízení, propojit službu nebo zjednodušit opakovanou činnost.</p>
+    <p>Samotný Panel.html má přes patnáct tisíc řádků kódu. Je napsaný bez frameworku, bez bundleru a bez build systému — pouze v čistém HTML, CSS a vanilla JavaScriptu.</p>
     <div class="app-list">
       <span>💿 CD &amp; LP databáze</span> · <span>🩸 Záznam glukózy</span> · <span>🎙 Stav OBS a vysílání</span> ·
       <span>🌤 Počasí</span> · <span>📝 Poznámky</span> · <span>📅 Kalendář</span> ·
@@ -509,11 +509,11 @@
       <span>🏠 KladyxHome</span> · <span>🍓 Pi Monitor</span> · <span>🎮 ZX Games</span> ·
       <span>🕹 ZX Spectrum Next</span> · <span>🎛️ Equalizer</span> · <span>🇬🇧 WordMaster</span> ·
       <span>🎤 SpeakUp</span> · <span>📤 Transfer</span> · <span>🌍 Světový čas</span> ·
-      <span>☁️ Mixcloud</span> · <span>🎤 Radio ID</span> · a další vlastní aplikace&hellip;
+      <span>☁️ Mixcloud</span> · <span>🎤 Radio ID</span> · <span>📖 Prolog</span> · a další vlastní aplikace&hellip;
     </div>
     <p>Panel je dostupný na GitHub Pages, takže funguje z mobilu, tabletu i počítače. Zároveň jej lze otevřít lokálně přes NextSync server na PC — tedy i bez připojení k internetu.</p>
     <div class="stat-row">
-      <div class="stat-pill">40 vlastních aplikací</div>
+      <div class="stat-pill">46 vlastních aplikací</div>
       <div class="stat-pill">2 GitHub repozitáře</div>
       <div class="stat-pill">Firebase Realtime DB</div>
       <div class="stat-pill">Europe West 1</div>
@@ -526,44 +526,49 @@
   <section>
     <div class="sec-label">Infrastruktura</div>
     <h2>Mozky systému nikdy nespí.</h2>
-    <p>Základ domácí části KLADYXLANDU tvoří <strong>Raspberry Pi 4B</strong> s hostname <em class="teal">djsound</em>. Běží nepřetržitě jako centrum automatizace, monitoringu, přenosu souborů a propojení chytrých zařízení. Jeho lokální IP adresa je <em class="teal">192.168.0.50</em>.</p>
+    <p>Základ domácí části KLADYXLANDU tvoří <strong>Raspberry Pi 4B</strong> s hostname <em class="teal">djsound</em>. Každý den od 6:00 do 22:20 slouží jako centrum automatizace, monitoringu, přenosu souborů, propojení chytrých zařízení a podpory vysílání. Jeho lokální IP adresa je <em class="teal">192.168.0.50</em>.</p>
     <p>Na Raspberry Pi fungují vlastní služby spravované přes systemd:</p>
     <div class="service-list">
       <div class="service-item">
-        <div class="service-name">tapo-py</div>
-        <div class="service-desc">Tapo P115/P100 bridge — python-kasa, polling 60 s, restart každé 4 h</div>
+        <div class="service-name">kladyx-tapo-py</div>
+        <div class="service-desc">Tapo bridge — chytré zásuvky P100/P110/P115 přes python-kasa</div>
       </div>
       <div class="service-item">
-        <div class="service-name">irbridge</div>
-        <div class="service-desc">IR bridge — Samsung Radio + TV Sharp přes hub S08</div>
+        <div class="service-name">kladyx-broadlink</div>
+        <div class="service-desc">IR bridge — BroadLink RM4 Mini, ovládání TV a rádia infračerveně</div>
       </div>
       <div class="service-item">
-        <div class="service-name">tapobridge</div>
-        <div class="service-desc">Tuya IR bridge — ovládání zařízení přes Tuya protokol</div>
+        <div class="service-name">kladyx-pimonitor</div>
+        <div class="service-desc">Monitoring Pi4 — CPU, teplota, RAM → Firebase</div>
       </div>
       <div class="service-item">
-        <div class="service-name">plugbridge</div>
-        <div class="service-desc">Tuya plug bridge — chytré zásuvky přes Tuya cloud</div>
-      </div>
-      <div class="service-item">
-        <div class="service-name">pimonitor</div>
-        <div class="service-desc">Monitoring Pi4 — CPU, teplota, RAM → Firebase každou minutu</div>
-      </div>
-      <div class="service-item">
-        <div class="service-name">pitransfer</div>
+        <div class="service-name">kladyx-pitransfer</div>
         <div class="service-desc">Transfer souborů mezi PC a Pi4 přes Firebase</div>
       </div>
       <div class="service-item">
-        <div class="service-name">prijatelister</div>
+        <div class="service-name">kladyx-prijatelister</div>
         <div class="service-desc">Výpis přijatých souborů v přenosové složce</div>
       </div>
       <div class="service-item">
-        <div class="service-name">uploadserver</div>
-        <div class="service-desc">Upload server — příjem souborů, port 8765</div>
+        <div class="service-name">kladyx-weareone</div>
+        <div class="service-desc">HouseTime</div>
+      </div>
+      <div class="service-item">
+        <div class="service-name">kladyx-rpi</div>
+        <div class="service-desc">služba Raspberry Pi</div>
+      </div>
+      <div class="service-item">
+        <div class="service-name">kladyx-playoutremote</div>
+        <div class="service-desc">Dálkové ovládání Playoutu — port 8765</div>
+      </div>
+      <div class="service-item">
+        <div class="service-name">kladyx-playoutdiag</div>
+        <div class="service-desc">Diagnostika — čas, LUFS z Playoutu, stav RPi — port 8766</div>
       </div>
     </div>
-    <p>Raspberry Pi se automaticky vypíná každý den ve <em class="amber">22:20</em>. Tapo bridge se plánovaně restartuje v 6:05 ráno a každé čtyři hodiny. Fyzické napájení hlídá chytrá zásuvka Tapo P110 na adrese 192.168.0.207.</p>
-    <p>Druhou částí infrastruktury je <strong>PC Fujitsu E559</strong> (<em class="teal">192.168.0.23</em>) se třemi Windows službami: OBS Bridge, NextSync Server a Transfer Watcher. Startují automaticky po přihlášení do Windows.</p>
+    <p>Dále na Raspberry Pi běží server pro bezpečné vypnutí (port 5050) a poštovní brána NMail přes Apache.</p>
+    <p>Raspberry Pi se automaticky vypíná každý den ve <em class="amber">22:20</em> a startuje v <em class="amber">6:00</em>. Tapo bridge se plánovaně restartuje v 6:05 ráno a každé čtyři hodiny. Fyzické napájení hlídá chytrá zásuvka Tapo P110 na adrese 192.168.0.207.</p>
+    <p>Druhou částí infrastruktury je <strong>PC Fujitsu E559</strong> (<em class="teal">192.168.0.23</em>) s Windows službami OBS Bridge, NextSync Server, Transfer Watcher, Upload Server a Equalizer. Startují automaticky po přihlášení do Windows. Na PC běží také <strong>Kladyxland Playout</strong> — vlastní odbavovací program rádia.</p>
     <p>Vše komunikuje přes <strong>Firebase Realtime Database</strong> — bezpečný HTTPS most mezi lokální sítí, panelem a dalšími zařízeními. Denní limit: 360 MB stažených dat, reset v 09:00.</p>
   </section>
 
@@ -596,14 +601,29 @@
         <div class="device-desc">Napájení Pi4 · IP .207 · fyzický kill-switch</div>
       </div>
       <div class="device-card">
-        <div class="device-icon">📡</div>
-        <div class="device-name">IR Hub S08</div>
-        <div class="device-desc">IP .147 · Samsung Radio + TV Sharp infračerveně</div>
+        <div class="device-icon">🌐</div>
+        <div class="device-name">Tapo P100MA</div>
+        <div class="device-desc">Router TP-Link AX55</div>
       </div>
       <div class="device-card">
-        <div class="device-icon">🌡️</div>
-        <div class="device-name">Tuya Blow</div>
-        <div class="device-desc">TV Sharp · IP .238 · IR přes Tuya protokol</div>
+        <div class="device-icon">📡</div>
+        <div class="device-name">BroadLink RM4 Mini</div>
+        <div class="device-desc">IR bridge · TV Sharp a Samsung Radio infračerveně</div>
+      </div>
+      <div class="device-card">
+        <div class="device-icon">🔴</div>
+        <div class="device-name">ON AIR cedule</div>
+        <div class="device-desc">ovládání z KladyxHome</div>
+      </div>
+      <div class="device-card">
+        <div class="device-icon">🫧</div>
+        <div class="device-name">Lávová lampa</div>
+        <div class="device-desc">ovládání z KladyxHome</div>
+      </div>
+      <div class="device-card">
+        <div class="device-icon">🕹</div>
+        <div class="device-name">ZX Next KS3</div>
+        <div class="device-desc">stav v KladyxHome</div>
       </div>
     </div>
     <p>Tento systém nestojí na placeném centrálním hubu ani na předplatném. Je postavený na kombinaci Pythonu, Node.js, vlastních bridge skriptů, lokální sítě a Firebase jako komunikační vrstvy. Technika slouží ke zjednodušení skutečného života.</p>
@@ -618,16 +638,17 @@
     <p>Broadcast část KLADYXLANDU spojuje hlas, hudbu, technickou kontrolu a online vysílání. Zvukový řetězec je sestavený tak, aby hlas při streamu zněl čitelně, vyrovnaně a stabilně.</p>
     <div class="chain">
       <div class="chain-row"><strong>RØDE PodMic</strong> <span class="chain-label">XLR · dynamický mikrofon</span></div>
-      <div class="chain-row"><span class="chain-arrow">→</span> <strong>ART TubePre V2</strong> <span class="chain-label">předzesilovač · GAIN vysoký</span></div>
-      <div class="chain-row"><span class="chain-arrow">→</span> <strong>DBX EQ3B</strong> <span class="chain-label">ekvalizér · 80 Hz HPF · MID +2 dB · HIGH +1 dB</span></div>
-      <div class="chain-row"><span class="chain-arrow">→</span> <strong>DBX COMP16</strong> <span class="chain-label">kompresor · GR 3–6 dB při řeči</span></div>
-      <div class="chain-row"><span class="chain-arrow">→</span> <strong>RØDECaster Duo</strong> <span class="chain-label">Line-In · Level 20 dB · Processing off</span></div>
-      <div class="chain-row"><span class="chain-arrow">→</span> <strong>PreSonus Quantum ES4</strong> <span class="chain-label">zvuková karta · USB-C</span></div>
-      <div class="chain-row"><span class="chain-arrow">→</span> <strong>OBS Studio</strong> <span class="chain-label">LoudMax −2/−1 dB · SPAN · Youlean · cíl −15 LUFS</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>PreSonus TubePre V2</strong> <span class="chain-label">lampový předzesilovač · JJ ECC83S · 80 Hz HPF</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>PreSonus EQ3B</strong> <span class="chain-label">ekvalizér · MID +2 dB · HIGH +1 dB</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>PreSonus Comp16</strong> <span class="chain-label">kompresor · GR 3–6 dB při řeči</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>RØDECaster Duo</strong> <span class="chain-label">Line-In · jen Noise Gate · + Kladyxland Playout přes USB „Main“</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>PreSonus Quantum HD 2</strong> <span class="chain-label">vstupy 1/2 · 48 kHz · + DJ zdroje přes ADAT</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>Universal Control</strong> <span class="chain-label">Loopback 1 — jediný zdroj zvuku pro OBS</span></div>
+      <div class="chain-row"><span class="chain-arrow">→</span> <strong>OBS Studio</strong> <span class="chain-label">Gain · LoudMax · Youlean · cíl −15 LUFS</span></div>
       <div class="chain-row"><span class="chain-arrow">→</span> <strong>Mixcloud Live</strong> <span class="chain-label">stream do světa</span></div>
     </div>
     <p>Node.js služba OBS Bridge sleduje stav streamu na PC a v reálném čase jej zapisuje do Firebase. Panel i veřejný web tak mohou okamžitě zobrazit stav <em class="green-c">ON AIR</em>. Stream lze sledovat, spustit nebo zastavit z vlastního ovládacího rozhraní.</p>
-    <p>Monitoring: <strong>mvMeter2</strong> PPM IIa BBC, <strong>SPAN</strong>, <strong>LoudMax</strong>, <strong>Youlean Loudness Meter Pro</strong>. Poslech: sluchátka Pioneer HDJ-X5 a RØDE NTH-100 přes PreSonus HP4. Každý set se archivuje na Mixcloudu.</p>
+    <p>Monitoring: <strong>Youlean Loudness Meter Pro</strong>, <strong>LoudMax</strong>, <strong>mvMeter</strong>, <strong>Voxengo SPAN</strong> a <strong>iZotope</strong>. Poslech: sluchátka Pioneer HDJ-X5 a PreSonus HD9 přes PreSonus HP4. Každý set se archivuje na Mixcloudu.</p>
   </section>
 
   <div class="divider"></div>
@@ -671,12 +692,13 @@
   <section>
     <div class="sec-label">DJ Studio</div>
     <h2>Studio pro mixování.</h2>
-    <p>DJ část KLADYXLANDU je navržena jako propojený signálový systém, kde má každý zdroj pevně dané místo. Základem je mixér <strong>Allen &amp; Heath AR8c</strong> se čtyřmi stereo vstupy.</p>
+    <p>DJ část KLADYXLANDU je navržena jako propojený signálový systém, kde má každý zdroj pevně dané místo. Základem je převodník <strong>Ferrofish Pulse 8 AE</strong> s osmi analogovými vstupy, který posílá všechny DJ zdroje digitálně přes ADAT do zvukové karty. Obsazení kanálů se mění podle potřeby.</p>
     <div class="chain">
-      <div class="chain-row"><strong>Reloop RP 1000</strong> <span class="chain-label">gramofon</span> <span class="chain-arrow">→</span> <strong>Mix 300s</strong> <span class="chain-label">phono pre</span> <span class="chain-arrow">→</span> AR8c kanál 1/2</div>
-      <div class="chain-row"><strong>Pioneer DJ DDJ-800</strong> <span class="chain-label">XLR výstup</span> <span class="chain-arrow">→</span> AR8c kanál 3/4</div>
-      <div class="chain-row"><strong>Pioneer CDJ-800 MK2</strong> <span class="chain-arrow">→</span> AR8c kanál 5/6</div>
-      <div class="chain-row">AR8c Main Out <span class="chain-arrow">→</span> <strong>PreSonus Quantum ES4</strong> <span class="chain-label">vstup 3/4</span></div>
+      <div class="chain-row"><strong>Reloop RP-1000 MK2</strong> <span class="chain-label">gramofon · Ortofon Concorde Black</span> <span class="chain-arrow">→</span> <strong>Pioneer DJM-300S</strong> <span class="chain-label">PHONO · zem na mixu</span></div>
+      <div class="chain-row"><strong>Pioneer DDJ-800</strong> · <strong>Pioneer DJM-300S</strong> · <strong>Pioneer CDJ-800 MK2</strong> <span class="chain-arrow">→</span> <strong>Ferrofish Pulse 8 AE</strong> <span class="chain-label">8× A/D · Internal 48 kHz</span></div>
+      <div class="chain-row"><strong>Ferrofish Pulse 8 AE</strong> <span class="chain-arrow">→</span> <span class="chain-label">ADAT</span> <span class="chain-arrow">→</span> <strong>PreSonus Quantum HD 2</strong> <span class="chain-label">hodiny z ADAT</span></div>
+      <div class="chain-row"><strong>PreSonus MicroStation BT</strong> <span class="chain-arrow">→</span> <strong>Yamaha AG03MK2</strong> <span class="chain-arrow">→</span> <strong>Lindy 309</strong> <span class="chain-arrow">→</span> <span class="chain-label">S/PDIF do Quantum HD 2</span></div>
+      <div class="chain-row"><strong>PreSonus StudioLive AR8c</strong> <span class="chain-label">jen odposlech — nikdy do vysílání</span></div>
     </div>
     <p>Monitorování obstarává <strong>PreSonus Monitor Station V2</strong> — přepíná mezi Main poslechem (Sub 8 BT + Eris 4.5 BT) a Cue poslechem (American Audio + Fun Generation RTA 31). VU meter <strong>Nobsound L3-3</strong> sleduje úrovně signálu ze sluchátkového zesilovače a mikrofonního řetězce.</p>
     <p>DJ studio není izolované. Je součástí panelu, monitoringu, streamovacího workflow, domácí automatizace i archivu na Mixcloudu.</p>
@@ -713,7 +735,7 @@
     <h2>Živý systém nemá konec.</h2>
     <div class="zaver">
       <p>KLADYXLAND není hotový produkt a nemá být uzavřený. Je to živý systém, který se mění s každým novým nápadem, zařízením, skriptem, vysíláním nebo praktickým problémem, který vyřeší.</p>
-      <p>Jeho síla není v množství použitých technologií, ale v jejich propojení a účelu. <strong>GitHub Pages</strong> hostuje web. <strong>Firebase</strong> propojuje data. <strong>Raspberry Pi a PC</strong> vykonávají reálné úlohy. <strong>OBS</strong> přenáší vysílání. <strong>Audio technika</strong> vytváří zvuk. <strong>Panel</strong> vše spojuje do jednoho místa.</p>
+      <p>Jeho síla není v množství použitých technologií, ale v jejich propojení a účelu. <strong>GitHub Pages</strong> hostuje web. <strong>Firebase</strong> propojuje data. <strong>Raspberry Pi a PC</strong> vykonávají reálné úlohy. <strong>Playout</strong> odbavuje rádio. <strong>OBS</strong> přenáší vysílání. <strong>Audio technika</strong> vytváří zvuk. <strong>Panel</strong> vše spojuje do jednoho místa.</p>
       <p>A dokud bude hrát hudba, poběží technika a vznikat nové nápady, bude žít i KLADYXLAND.</p>
     </div>
   </section>
@@ -749,7 +771,7 @@
 
 </div>
 
-<div class="version-tag">v2.3Kl</div>
+<div class="version-tag">v2.4Kl</div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
