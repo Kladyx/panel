@@ -139,7 +139,7 @@
 <div id="upload-screen">
   <div class="logo">KLADYX</div>
   <div class="logo-sub">READER</div>
-  <div style="font-size:.5rem;letter-spacing:3px;color:var(--cyan);margin-top:-8px;text-shadow:0 0 8px rgba(0,212,255,.5);">v8.0Kl</div>
+  <div style="font-size:.5rem;letter-spacing:3px;color:var(--cyan);margin-top:-8px;text-shadow:0 0 8px rgba(0,212,255,.5);">v8.1Kl</div>
   <div class="upload-zone" id="upload-zone">
     <div class="upload-icon">📖</div>
     <label class="upload-label">Vložit EPUB nebo PDF</label>
@@ -796,11 +796,11 @@
           var books=files.map(function(f){
             return {
               url:'https://raw.githubusercontent.com/Kladyx/books-readme.md/main/'+f.path,
-              title:f.path.replace(/\.(epub|pdf)$/i,'').replace(/_/g,' ')
+              title:f.path.replace(/\.(epub|pdf)$/i,'').replace(/_/g,' '),
+              size:f.size
             };
           });
-          toast('📚 Nalezeno knih: '+books.length);
-          loadBooksFromList(books,btn);
+          addTransferPdfs(books,btn);
         } else {
           toast('⛔ Chyba načtení seznamu: HTTP '+x.status);
           btn.disabled=false;btn.classList.remove('loading');
@@ -823,6 +823,46 @@
     tryLoad(apiUrl,false);
   }
   
+  // v8.1Kl: PDF nahraná přes Transfer (kladyxland/pdf) + stahuje jen nové a změněné
+  function addTransferPdfs(books,btn){
+    var x=new XMLHttpRequest();
+    x.open('GET','https://api.github.com/repos/Kladyx/kladyxland/contents/pdf',true);
+    x.responseType='json';
+    x.onload=function(){
+      var list=x.response;
+      if(x.status===200&&Array.isArray(list)){
+        list.forEach(function(f){
+          if(f.type!=='file'||!/\.(epub|pdf)$/i.test(f.name))return;
+          books.push({
+            url:'https://raw.githubusercontent.com/Kladyx/kladyxland/main/pdf/'+f.name,
+            title:f.name.replace(/\.(epub|pdf)$/i,'').replace(/_/g,' '),
+            size:f.size
+          });
+        });
+      } else if(x.status!==404){
+        toast('⚠ PDF z Transferu nenačtena: HTTP '+x.status);
+      }
+      loadOnlyNew(books,btn);
+    };
+    x.onerror=function(){toast('⚠ PDF z Transferu nenačtena');loadOnlyNew(books,btn);};
+    x.send();
+  }
+
+  function loadOnlyNew(books,btn){
+    dbGetAll(function(saved){
+      var have={};
+      saved.forEach(function(b){have[b.filename]=b.size;});
+      var fresh=books.filter(function(b){return have[b.url.split('/').pop()]!==b.size;});
+      if(!fresh.length){
+        updateLoadProgress(0,0,0,btn);
+        toast('✓ Nic nového, vše už máš v archivu');
+        return;
+      }
+      toast('📚 Stahuji nové: '+fresh.length);
+      loadBooksFromList(fresh,btn);
+    });
+  }
+
   function loadBooksFromList(books,btn){
     if(!books.length){
       toast('⚠ Žádné knihy k načtení');
