@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KladyxTransfer v6.4.1Kl</title>
+<title>KladyxTransfer v6.4.2Kl</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
@@ -231,7 +231,7 @@
 <body>
 <div class="wrap">
   <div class="title">KladyxTransfer</div>
-  <div class="version">v6.4.1Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
+  <div class="version">v6.4.2Kl • Firebase + GitHub + PC Historie + Video rotace + Správa videí + Foto/BG/HW/Gallery Upload + PDF + Auto-téma + Caption + Přejmenování popisků + FB sdílení Mixcloud</div>
 
   <div class="food-last">🍽️ FOOD – sestra: <b id="foodLastSestra">…</b><br>🍽️ FOOD – já: <b id="foodLastJa">…</b><button class="food-last-btn" id="foodLastBtn" onclick="loadFoodLast()" title="Obnovit">↻</button></div>
 
@@ -488,6 +488,36 @@
       <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:6px;letter-spacing:1px;">URL pro Prolog:</div>
       <div id="fotoUrlText" style="font-size:.8rem;color:#00ff88;word-break:break-all;cursor:pointer;" onclick="copyFotoUrl()"></div>
       <div style="font-size:.7rem;color:rgba(255,255,255,.35);margin-top:4px;">Klikni pro zkopírování</div>
+    </div>
+  </div>
+
+  <div class="box" style="margin-top:20px">
+    <div class="icon">📄</div>
+    <div class="desc">Nahrát <b>PDF</b> na GitHub</div>
+    <div class="desc2">Max. 25 MB · uloží se do kladyxland/pdf/</div>
+    <div class="desc2" style="color:#ffb347">⚠️ Veřejné – soubor uvidí každý, kdo má odkaz. Žádné faktury ani osobní věci.</div>
+
+    <input class="gh-input" id="pdfFileName" type="text" placeholder="nazev.pdf" style="margin-bottom:10px;width:100%">
+
+    <label class="pickbtn" for="fileInputPdf">📄 Vybrat PDF</label>
+    <input type="file" id="fileInputPdf" accept="application/pdf,.pdf" onchange="onPdfFileSelected()">
+    <div class="filename" id="fileNamePdf">Žádný soubor nevybrán</div>
+
+    <div>
+      <button class="sendbtn" id="sendBtnPdf" onclick="sendPdfToGithub()" disabled>🚀 Commitnout PDF</button>
+    </div>
+
+    <div class="status" id="statusPdf"></div>
+
+    <div class="progress-wrap" id="progressWrapPdf">
+      <div class="progress-bar" id="progressBarPdf"></div>
+      <div class="progress-text" id="progressTextPdf">0%</div>
+    </div>
+
+    <div id="pdfUrlBox" style="display:none;margin-top:14px;padding:12px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);border-radius:8px;">
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:6px;letter-spacing:1px;">Odkaz na PDF (funguje asi za minutu):</div>
+      <div id="pdfUrlText" style="font-size:.8rem;color:#00ff88;word-break:break-all;cursor:pointer;" onclick="copyPdfUrl()"></div>
+      <div style="font-size:.7rem;color:rgba(255,255,255,.35);margin-top:4px;" id="pdfUrlHint">Klikni pro zkopírování</div>
     </div>
   </div>
 
@@ -1862,6 +1892,119 @@ function onFotoFileSelected() {
     nameEl.textContent = 'Žádný soubor nevybrán';
     btn.disabled = true;
   }
+}
+
+// ─── PDF Upload (v6.4.2Kl) ──────────────────────────
+// Jen do složky kladyxland/pdf/. Bez Firebase, síť jen po klepnutí na Commitnout.
+var PDF_MAX_SIZE = 25 * 1024 * 1024;
+var selectedPdfBase64 = null;
+
+function pdfSafeName(n) {
+  n = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\.pdf$/i, '');
+  n = n.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^[._]+|[._]+$/g, '');
+  return n ? n + '.pdf' : '';
+}
+
+function onPdfFileSelected() {
+  var f = document.getElementById('fileInputPdf').files[0] || null;
+  var nameEl = document.getElementById('fileNamePdf');
+  var btn = document.getElementById('sendBtnPdf');
+  selectedPdfBase64 = null;
+  btn.disabled = true;
+  document.getElementById('statusPdf').textContent = '';
+  document.getElementById('statusPdf').className = 'status';
+  document.getElementById('pdfUrlBox').style.display = 'none';
+  if (!f) { nameEl.textContent = 'Žádný soubor nevybrán'; return; }
+  if (f.size > PDF_MAX_SIZE) { nameEl.textContent = 'Příliš velké! Max 25 MB'; return; }
+  nameEl.textContent = '⏳ Čtu soubor...';
+  var rd = new FileReader();
+  rd.onload = function(e) {
+    if (document.getElementById('fileInputPdf').files[0] !== f) return;
+    var b64 = String(e.target.result).split(',')[1] || '';
+    if (b64.slice(0, 6) !== 'JVBERi') { nameEl.textContent = '❌ Tohle není PDF'; return; } // %PDF
+    selectedPdfBase64 = b64;
+    document.getElementById('pdfFileName').value = pdfSafeName(f.name);
+    nameEl.textContent = f.name + ' (' + (f.size / 1e6).toFixed(2) + ' MB)';
+    btn.disabled = false;
+  };
+  rd.onerror = function() { nameEl.textContent = '❌ Nelze přečíst soubor'; };
+  rd.readAsDataURL(f);
+}
+
+function copyPdfUrl() {
+  var hint = document.getElementById('pdfUrlHint');
+  var txt = document.getElementById('pdfUrlText').textContent;
+  function ok() { hint.textContent = '✅ Zkopírováno'; setTimeout(function() { hint.textContent = 'Klikni pro zkopírování'; }, 2000); }
+  function zal() {
+    var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+    var v = false; try { v = document.execCommand('copy'); } catch (ex) {}
+    t.remove(); if (v) ok(); else hint.textContent = 'Nejde zkopírovat, podrž prst na odkazu';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, zal); else zal();
+}
+
+function sendPdfToGithub() {
+  var status = document.getElementById('statusPdf');
+  var btn = document.getElementById('sendBtnPdf');
+  status.className = 'status';
+  if (!selectedPdfBase64) { status.textContent = '⚠️ Vyber PDF znovu'; return; }
+  var token = getGhToken();
+  if (!token) { status.textContent = '⚠️ Nejdřív zadej a ulož GitHub Token'; return; }
+  var name = pdfSafeName(document.getElementById('pdfFileName').value);
+  if (!name) { status.textContent = '⚠️ Zadej název souboru'; return; }
+  document.getElementById('pdfFileName').value = name;
+  var base64 = selectedPdfBase64;
+  var pWrap = document.getElementById('progressWrapPdf');
+  var pBar = document.getElementById('progressBarPdf');
+  var pText = document.getElementById('progressTextPdf');
+  function pct(n) { pBar.style.width = n + '%'; pText.textContent = n + '%'; }
+  function konec(t) { pWrap.style.display = 'none'; status.textContent = t; btn.disabled = false; }
+  btn.disabled = true;
+  document.getElementById('pdfUrlBox').style.display = 'none';
+  pWrap.style.display = 'block'; pct(10);
+  status.textContent = '🔍 Kontroluji, jestli tam už není...';
+  var apiUrl = 'https://api.github.com/repos/' + GH_OWNER + '/kladyxland/contents/pdf/' + encodeURIComponent(name);
+  var g = new XMLHttpRequest();
+  g.open('GET', apiUrl);
+  g.setRequestHeader('Authorization', 'token ' + token);
+  g.setRequestHeader('Accept', 'application/vnd.github.v3+json');
+  g.onload = function() {
+    var sha = null;
+    if (g.status === 200) {
+      try { sha = JSON.parse(g.responseText).sha; } catch (ex) {}
+      if (!sha) { konec('❌ Nepodařilo se ověřit existující soubor, nic jsem nenahrál'); return; }
+      if (!confirm('⚠️ PDF s názvem\n' + name + '\nuž na GitHubu je. Opravdu ho přepsat?')) { konec('Zrušeno, nic se nenahrálo'); return; }
+    } else if (g.status !== 404) {
+      konec(g.status === 401 ? '❌ Token neplatí nebo vypršel' : '❌ GitHub chyba ' + g.status + ', nic se nenahrálo'); return;
+    }
+    status.textContent = '📡 Odesílám na GitHub...'; pct(20);
+    var payload = { message: 'Add pdf: ' + name, content: base64 };
+    if (sha) payload.sha = sha;
+    var p = new XMLHttpRequest();
+    p.open('PUT', apiUrl);
+    p.setRequestHeader('Authorization', 'token ' + token);
+    p.setRequestHeader('Content-Type', 'application/json');
+    p.setRequestHeader('Accept', 'application/vnd.github.v3+json');
+    p.upload.onprogress = function(ev) { if (ev.lengthComputable) pct(20 + Math.round(ev.loaded / ev.total * 75)); };
+    p.onload = function() {
+      if (p.status === 200 || p.status === 201) {
+        pct(100);
+        konec('✅ PDF je na GitHubu!');
+        status.className = 'status done';
+        document.getElementById('pdfUrlText').textContent = 'https://kladyx.github.io/kladyxland/pdf/' + name;
+        document.getElementById('pdfUrlBox').style.display = 'block';
+        playDing();
+        addGhHistoryItem('commit', 'kladyxland/pdf/' + name);
+      } else {
+        var m = ''; try { m = JSON.parse(p.responseText).message || ''; } catch (ex) {}
+        konec('❌ GitHub chyba ' + p.status + ': ' + m);
+      }
+    };
+    p.onerror = function() { konec('❌ Chyba sítě při nahrávání'); };
+    p.send(JSON.stringify(payload));
+  };
+  g.onerror = function() { konec('❌ Chyba sítě'); };
+  g.send();
 }
 
 function onFotoFolderChange() {
